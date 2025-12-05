@@ -1,27 +1,29 @@
- (cd "$(git rev-parse --show-toplevel)" && git apply --3way <<'EOF' 
-diff --git a/index.html b/index.html
-new file mode 100644
-index 0000000000000000000000000000000000000000..d8428bdced88adf6383bdf3dcd3ade83c46b658f
---- /dev/null
-+++ b/index.html
-@@ -0,0 +1,359 @@
 +<!DOCTYPE html>
 +<html lang="en">
 +<head>
 +  <meta charset="UTF-8" />
 +  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 +  <title>Aveksana | Investor Deck</title>
++  <link rel="preconnect" href="https://fonts.googleapis.com" />
++  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
++  <link
++    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
++    rel="stylesheet"
++  />
 +  <style>
 +    :root {
-+      --bg: #070b16;
-+      --panel: #0e1527;
-+      --panel-strong: #0f1a30;
++      --bg: #060912;
++      --panel: rgba(12, 17, 32, 0.92);
++      --panel-strong: rgba(16, 23, 44, 0.9);
 +      --border: rgba(255, 255, 255, 0.08);
-+      --text: #e9ecf8;
-+      --muted: #a3b1d5;
++      --border-strong: rgba(110, 231, 255, 0.6);
++      --text: #f5f7ff;
++      --muted: #9fb3da;
 +      --accent: #6ee7ff;
 +      --accent-2: #9ef3c5;
++      --glow: 0 20px 70px rgba(110, 231, 255, 0.1);
 +      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
++      --glass: rgba(255, 255, 255, 0.04);
 +      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 +    }
 +
@@ -29,124 +31,218 @@ index 0000000000000000000000000000000000000000..d8428bdced88adf6383bdf3dcd3ade83
 +
 +    body {
 +      margin: 0;
-+      background: radial-gradient(circle at 20% 20%, rgba(110, 231, 255, 0.08), transparent 40%),
-+                  radial-gradient(circle at 80% 0%, rgba(158, 243, 197, 0.12), transparent 35%),
-+                  var(--bg);
++      min-height: 100vh;
++      background: radial-gradient(circle at 15% 20%, rgba(110, 231, 255, 0.18), transparent 34%),
++                  radial-gradient(circle at 85% 10%, rgba(158, 243, 197, 0.14), transparent 34%),
++                  radial-gradient(circle at 35% 75%, rgba(110, 231, 255, 0.12), transparent 30%),
++                  #05070f;
 +      color: var(--text);
 +      line-height: 1.65;
-+      min-height: 100vh;
++      position: relative;
++      overflow-x: hidden;
++    }
++
++    body::before, body::after {
++      content: "";
++      position: fixed;
++      inset: 0;
++      pointer-events: none;
++      background-image: radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.08) 1px, transparent 0);
++      background-size: 24px 24px;
++      opacity: 0.14;
++      mix-blend-mode: screen;
++    }
++
++    body::after {
++      background-image: linear-gradient(120deg, rgba(110, 231, 255, 0.05) 0%, rgba(158, 243, 197, 0.05) 40%, rgba(110, 231, 255, 0.05) 80%);
++      opacity: 0.25;
++    }
++
++    .page {
++      max-width: 1180px;
++      margin: 0 auto;
++      padding: 38px 24px 72px;
 +    }
 +
 +    header {
-+      padding: 72px 28px 48px;
-+      text-align: center;
 +      position: sticky;
 +      top: 0;
-+      background: linear-gradient(180deg, rgba(7, 11, 22, 0.96) 0%, rgba(7, 11, 22, 0.75) 70%, rgba(7, 11, 22, 0) 100%);
++      z-index: 20;
++      background: linear-gradient(180deg, rgba(6, 9, 18, 0.96) 0%, rgba(6, 9, 18, 0.7) 60%, rgba(6, 9, 18, 0));
 +      backdrop-filter: blur(10px);
-+      z-index: 12;
++      padding: 18px 0 26px;
++      margin-bottom: 12px;
 +      border-bottom: 1px solid var(--border);
++    }
++
++    .hero {
++      background: linear-gradient(120deg, rgba(110, 231, 255, 0.22), rgba(110, 231, 255, 0.02) 50%, rgba(158, 243, 197, 0.22));
++      border: 1px solid rgba(110, 231, 255, 0.35);
++      border-radius: 22px;
++      padding: 32px 28px 30px;
++      box-shadow: var(--glow), var(--shadow);
++      position: relative;
++      overflow: hidden;
++      isolation: isolate;
++    }
++
++    .hero::after {
++      content: "";
++      position: absolute;
++      width: 320px;
++      height: 320px;
++      border-radius: 50%;
++      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 55%);
++      filter: blur(30px);
++      top: -120px;
++      right: -120px;
++      opacity: 0.6;
++      z-index: -1;
 +    }
 +
 +    .logo-badge {
 +      display: inline-flex;
-+      padding: 8px 16px;
++      align-items: center;
++      gap: 8px;
++      padding: 10px 14px;
 +      border-radius: 999px;
-+      background: rgba(110, 231, 255, 0.12);
++      background: rgba(255, 255, 255, 0.08);
++      border: 1px solid rgba(110, 231, 255, 0.4);
 +      color: var(--accent);
-+      letter-spacing: 0.6px;
++      letter-spacing: 0.8px;
 +      font-weight: 700;
 +      text-transform: uppercase;
-+      margin-bottom: 12px;
-+      border: 1px solid rgba(110, 231, 255, 0.35);
++      box-shadow: var(--glow);
++      margin-bottom: 14px;
 +    }
 +
-+    header h1 {
-+      margin: 0;
-+      font-size: clamp(30px, 4vw, 46px);
-+      letter-spacing: 0.5px;
++    .logo-dot {
++      width: 10px;
++      height: 10px;
++      border-radius: 50%;
++      background: linear-gradient(135deg, var(--accent), var(--accent-2));
++      box-shadow: 0 0 16px rgba(110, 231, 255, 0.8);
 +    }
 +
-+    header p {
-+      margin: 12px auto 0;
++    h1 {
++      margin: 0 0 10px;
++      font-size: clamp(32px, 4vw, 44px);
++      letter-spacing: -0.4px;
++      font-family: "Space Grotesk", "Inter", sans-serif;
++    }
++
++    .hero-subtitle {
 +      color: var(--muted);
 +      max-width: 820px;
 +      font-size: 18px;
++      margin: 0;
 +    }
 +
 +    nav {
-+      margin: 22px auto 0;
-+      display: flex;
-+      flex-wrap: wrap;
++      margin-top: 18px;
++      display: grid;
++      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 +      gap: 10px;
-+      justify-content: center;
-+      max-width: 900px;
 +    }
 +
 +    nav a {
 +      color: var(--text);
 +      text-decoration: none;
-+      padding: 10px 14px;
++      padding: 11px 12px;
 +      border-radius: 12px;
-+      background: rgba(255, 255, 255, 0.03);
++      background: var(--glass);
 +      border: 1px solid var(--border);
 +      font-weight: 600;
++      font-size: 14px;
++      display: inline-flex;
++      justify-content: center;
++      align-items: center;
++      gap: 8px;
 +      transition: all 0.18s ease;
++    }
++
++    nav a::before {
++      content: "•";
++      color: var(--accent);
++      font-size: 12px;
++      transform: translateY(-1px);
 +    }
 +
 +    nav a:hover {
 +      color: var(--accent);
 +      border-color: rgba(110, 231, 255, 0.5);
-+      transform: translateY(-2px);
++      background: rgba(110, 231, 255, 0.08);
++      transform: translateY(-1px);
 +    }
 +
 +    main {
-+      max-width: 1100px;
-+      margin: 0 auto 80px;
-+      padding: 0 22px 32px;
-+      display: flex;
-+      flex-direction: column;
-+      gap: 24px;
++      display: grid;
++      gap: 16px;
++      margin-top: 20px;
 +    }
 +
 +    section {
-+      background: linear-gradient(160deg, var(--panel) 0%, var(--panel-strong) 100%);
++      background: linear-gradient(150deg, var(--panel) 0%, var(--panel-strong) 100%);
 +      border: 1px solid var(--border);
 +      border-radius: 18px;
-+      padding: 24px 24px 26px;
++      padding: 22px 22px 24px;
 +      box-shadow: var(--shadow);
 +      position: relative;
 +      overflow: hidden;
++      isolation: isolate;
++      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 +    }
 +
-+    section::after {
++    section::before {
 +      content: "";
 +      position: absolute;
-+      inset: 0;
-+      background: radial-gradient(circle at 20% 20%, rgba(110, 231, 255, 0.08), transparent 35%);
-+      opacity: 0;
-+      transition: opacity 0.2s ease;
++      inset: -20% 60% auto -20%;
++      height: 140%;
++      background: radial-gradient(circle at top, rgba(110, 231, 255, 0.12), transparent 48%);
++      opacity: 0.5;
 +      pointer-events: none;
++      z-index: -1;
 +    }
 +
-+    section:hover::after { opacity: 1; }
++    section:hover {
++      transform: translateY(-2px);
++      border-color: rgba(110, 231, 255, 0.35);
++      box-shadow: var(--glow), var(--shadow);
++    }
 +
 +    .slide-label {
 +      display: inline-flex;
-+      padding: 6px 12px;
++      align-items: center;
++      gap: 8px;
++      padding: 7px 12px;
 +      border-radius: 10px;
-+      background: rgba(255, 255, 255, 0.04);
++      background: rgba(255, 255, 255, 0.05);
 +      color: var(--muted);
 +      font-weight: 700;
-+      letter-spacing: 0.5px;
++      letter-spacing: 0.6px;
 +      font-size: 12px;
 +      text-transform: uppercase;
 +      margin-bottom: 10px;
++      border: 1px solid var(--border);
++    }
++
++    .pill-number {
++      display: inline-flex;
++      align-items: center;
++      justify-content: center;
++      width: 22px;
++      height: 22px;
++      border-radius: 8px;
++      background: linear-gradient(135deg, rgba(110, 231, 255, 0.5), rgba(158, 243, 197, 0.4));
++      color: #03121b;
++      font-weight: 800;
++      font-size: 12px;
 +    }
 +
 +    h2 {
 +      margin: 6px 0 10px;
 +      font-size: 24px;
++      font-family: "Space Grotesk", "Inter", sans-serif;
 +    }
 +
 +    h3 { margin: 12px 0 8px; }
@@ -165,205 +261,200 @@ index 0000000000000000000000000000000000000000..d8428bdced88adf6383bdf3dcd3ade83
 +    .two-column {
 +      display: grid;
 +      gap: 12px 18px;
-+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
++      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 +    }
-+
-+    .hero { text-align: center; padding: 32px 18px 6px; }
-+    .hero .emphasis { font-size: 22px; }
 +
 +    footer {
 +      text-align: center;
-+      padding: 32px 16px 56px;
++      padding: 40px 16px 20px;
 +      color: var(--muted);
 +      font-size: 14px;
++      letter-spacing: 0.2px;
++    }
++
++    @media (prefers-reduced-motion: reduce) {
++      *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; }
 +    }
 +  </style>
 +</head>
 +<body>
-+  <header>
-+    <div class="logo-badge">Aveksana</div>
-+    <h1>From vague ideas to validated research directions in minutes.</h1>
-+    <p>AI-powered discovery and ideation for researchers and R&amp;D teams.</p>
-+    <nav aria-label="Deck outline">
-+      <a href="#title">Title</a>
-+      <a href="#problem">Problem</a>
-+      <a href="#solution">Solution</a>
-+      <a href="#product">Product</a>
-+      <a href="#magic">The Magic</a>
-+      <a href="#validation">Validation</a>
-+      <a href="#market">Market</a>
-+      <a href="#traction">Traction</a>
-+      <a href="#proof">Proof</a>
-+      <a href="#edge">Edge</a>
-+      <a href="#team">Team</a>
-+      <a href="#advisors">Advisors</a>
-+      <a href="#ask">The Ask</a>
-+    </nav>
-+  </header>
-+
-+  <main>
-+    <section class="hero" id="title">
-+      <div class="slide-label">Title Slide</div>
-+      <h2 class="emphasis">Aveksana</h2>
-+      <p class="emphasis">From vague ideas to validated research directions in minutes.</p>
-+      <p class="muted">AI-powered discovery and ideation for researchers and R&amp;D teams.</p>
-+    </section>
-+
-+    <section id="problem">
-+      <div class="slide-label">1 · Problem</div>
-+      <h2>Research begins with guesswork.</h2>
-+      <ul>
-+        <li>Idea generation is slow and unstructured.</li>
-+        <li>Validating novelty means scanning hundreds of papers manually.</li>
-+        <li>Students and early researchers struggle to define viable topics.</li>
-+        <li>R&amp;D teams risk pursuing ideas that have already been done.</li>
-+      </ul>
-+      <p class="highlight">Impact: 2–6 weeks lost per project before real work starts.</p>
-+    </section>
-+
-+    <section id="solution">
-+      <div class="slide-label">2 · Solution</div>
-+      <h2>A structured path from idea → insight → proposal.</h2>
-+      <ul>
-+        <li>A visual map of related concepts</li>
-+        <li>A novelty assessment based on 500M+ publications</li>
-+        <li>Validated research directions with supporting citations</li>
-+        <li>A ready-to-use problem statement or proposal outline</li>
-+      </ul>
-+      <p class="highlight">Outcome: Hours of exploration reduced to minutes.</p>
-+    </section>
-+
-+    <section id="product">
-+      <div class="slide-label">3 · Product</div>
-+      <h2>What users do in Aveksana:</h2>
-+      <ol>
-+        <li>Write or paste a rough research idea.</li>
-+        <li>Aveksana extracts and structures the core concepts.</li>
-+        <li>It explores the global research graph for connections and gaps.</li>
-+        <li>Users receive topic suggestions, key literature, novel intersections, and a structured direction or proposal starter.</li>
-+      </ol>
-+      <p class="highlight">Time saved: Days → hours → minutes.</p>
-+    </section>
-+
-+    <section id="magic">
-+      <div class="slide-label">4 · The Magic</div>
-+      <h2>How it works (the real mechanics):</h2>
-+      <ul>
-+        <li>Multilayer research graph combining open datasets + proprietary embeddings</li>
-+        <li>Concept expansion models trained on scientific text</li>
-+        <li>Novelty scoring based on graph density and semantic signatures</li>
-+        <li>Structured proposal generation templates, not generic text generation</li>
-+        <li>Continuous ingestion of new publications</li>
-+      </ul>
-+      <p class="highlight">Why it matters: Fast, accurate, and defensible idea exploration.</p>
-+    </section>
-+
-+    <section id="validation">
-+      <div class="slide-label">5 · Validation</div>
-+      <h2>Evidence the workflow improves research.</h2>
-+      <ul>
-+        <li>4 university pilots with students and researchers</li>
-+        <li>90%+ discovered at least one new direction they hadn’t considered</li>
-+        <li>Topic discovery time cut from 2–14 days to under 1 hour</li>
-+        <li>Faculty report clearer research questions and stronger proposals</li>
-+      </ul>
-+      <p class="highlight">Signal: Users consistently return for second and third ideas.</p>
-+    </section>
-+
-+    <section id="market">
-+      <div class="slide-label">6 · Market</div>
-+      <h2>Who we serve:</h2>
-+      <ul>
-+        <li>Higher education (MSc/PhD programs, supervisors, research groups)</li>
-+        <li>Corporate R&amp;D and innovation teams</li>
-+        <li>Individual researchers and students</li>
-+      </ul>
-+      <h3>Why they buy:</h3>
-+      <p class="emphasis">Faster ideation, validated novelty, stronger proposals.</p>
-+      <h3>Market size:</h3>
-+      <p class="muted">Significant budgets in academic and enterprise R&amp;D software.<br>SOM reachable: €100M+ via departmental and enterprise licensing.</p>
-+    </section>
-+
-+    <section id="traction">
-+      <div class="slide-label">7 · Traction</div>
-+      <h2>Early results with real users:</h2>
-+      <ul>
-+        <li>Pilot A: 23 MSc students → 120 validated directions</li>
-+        <li>Pilot B: Research group generated 14 proposal-ready ideas in 2 sessions</li>
-+        <li>Paid early adopters in higher education</li>
-+        <li>Inbound interest from universities and labs</li>
-+        <li>Achieved with zero marketing spend</li>
-+      </ul>
-+    </section>
-+
-+    <section id="proof">
-+      <div class="slide-label">8 · Proof</div>
-+      <h2>Signals this scales:</h2>
-+      <ul>
-+        <li>Strong repeat usage across cohorts</li>
-+        <li>High conversion from first → second idea</li>
-+        <li>Faculty recommending tool to new student batches</li>
-+        <li>Early proposals and papers incorporating Aveksana insights</li>
-+      </ul>
-+    </section>
-+
-+    <section id="edge">
-+      <div class="slide-label">9 · Edge</div>
-+      <h2>Why Aveksana is hard to copy:</h2>
-+      <ul>
-+        <li>Proprietary research graph optimized for idea-space exploration</li>
-+        <li>Novelty scoring models unavailable in generic LLM tools</li>
-+        <li>Ownership of full workflow: ideation → validation → proposal</li>
-+        <li>Product shaped by supervisors, researchers, and R&amp;D leaders</li>
-+        <li>Fastest time-to-insight in the research discovery category</li>
-+      </ul>
-+    </section>
-+
-+    <section id="team">
-+      <div class="slide-label">10 · Team</div>
-+      <h2>Why we’re built to solve this:</h2>
-+      <ul>
-+        <li>Expertise in AI, research workflows, and product engineering</li>
-+        <li>Years working inside universities and alongside research teams</li>
-+        <li>Deep insight into how students and labs generate and validate ideas</li>
-+      </ul>
-+      <p class="highlight">Mission: Make high-quality research accessible and achievable for everyone.</p>
-+    </section>
-+
-+    <section id="advisors">
-+      <div class="slide-label">11 · Advisors</div>
-+      <h2>Supporting expertise from:</h2>
-+      <ul>
-+        <li>Senior academics guiding curriculum and research workflows</li>
-+        <li>Innovation experts advising enterprise R&amp;D adoption</li>
-+        <li>Former grant evaluators aligned with proposal quality and novelty criteria</li>
-+      </ul>
-+    </section>
-+
-+    <section id="ask">
-+      <div class="slide-label">12 · The Ask</div>
-+      <h2 class="emphasis">Raising: €X</h2>
-+      <h3>To achieve:</h3>
-+      <div class="two-column">
-+        <ul>
-+          <li>Expand from 4 → 20 institutional pilots</li>
-+          <li>Build enterprise-ready product features</li>
-+          <li>Integrate additional research datasets</li>
-+        </ul>
-+        <ul>
-+          <li>Scale AI infrastructure for real-time ideation</li>
-+          <li>Establish go-to-market motion for academia and R&amp;D labs</li>
-+          <li>Runway: 18–24 months with measurable milestones.</li>
-+        </ul>
++  <div class="page">
++    <header>
++      <div class="hero" id="title">
++        <div class="logo-badge"><span class="logo-dot"></span> Aveksana</div>
++        <h1>From vague ideas to validated research directions in minutes.</h1>
++        <p class="hero-subtitle">AI-powered discovery and ideation for researchers and R&amp;D teams.</p>
++        <nav aria-label="Deck outline">
++          <a href="#problem">Problem</a>
++          <a href="#solution">Solution</a>
++          <a href="#product">Product</a>
++          <a href="#magic">The Magic</a>
++          <a href="#validation">Validation</a>
++          <a href="#market">Market</a>
++          <a href="#traction">Traction</a>
++          <a href="#proof">Proof</a>
++          <a href="#edge">Edge</a>
++          <a href="#team">Team</a>
++          <a href="#advisors">Advisors</a>
++          <a href="#ask">The Ask</a>
++        </nav>
 +      </div>
-+    </section>
-+  </main>
++    </header>
 +
-+  <footer>
-+    Built for GitHub Pages — paste, publish, and share.
-+  </footer>
++    <main>
++      <section id="problem">
++        <div class="slide-label"><span class="pill-number">1</span> Problem</div>
++        <h2>Research begins with guesswork.</h2>
++        <ul>
++          <li>Idea generation is slow and unstructured.</li>
++          <li>Validating novelty means scanning hundreds of papers manually.</li>
++          <li>Students and early researchers struggle to define viable topics.</li>
++          <li>R&amp;D teams risk pursuing ideas that have already been done.</li>
++        </ul>
++        <p class="highlight">Impact: 2–6 weeks lost per project before real work starts.</p>
++      </section>
++
++      <section id="solution">
++        <div class="slide-label"><span class="pill-number">2</span> Solution</div>
++        <h2>A structured path from idea → insight → proposal.</h2>
++        <ul>
++          <li>A visual map of related concepts</li>
++          <li>A novelty assessment based on 500M+ publications</li>
++          <li>Validated research directions with supporting citations</li>
++          <li>A ready-to-use problem statement or proposal outline</li>
++        </ul>
++        <p class="highlight">Outcome: Hours of exploration reduced to minutes.</p>
++      </section>
++
++      <section id="product">
++        <div class="slide-label"><span class="pill-number">3</span> Product</div>
++        <h2>What users do in Aveksana:</h2>
++        <ol>
++          <li>Write or paste a rough research idea.</li>
++          <li>Aveksana extracts and structures the core concepts.</li>
++          <li>It explores the global research graph for connections and gaps.</li>
++          <li>Users receive topic suggestions, key literature, novel intersections, and a structured direction or proposal starter.</li>
++        </ol>
++        <p class="highlight">Time saved: Days → hours → minutes.</p>
++      </section>
++
++      <section id="magic">
++        <div class="slide-label"><span class="pill-number">4</span> The Magic</div>
++        <h2>How it works (the real mechanics):</h2>
++        <ul>
++          <li>Multilayer research graph combining open datasets + proprietary embeddings</li>
++          <li>Concept expansion models trained on scientific text</li>
++          <li>Novelty scoring based on graph density and semantic signatures</li>
++          <li>Structured proposal generation templates, not generic text generation</li>
++          <li>Continuous ingestion of new publications</li>
++        </ul>
++        <p class="highlight">Why it matters: Fast, accurate, and defensible idea exploration.</p>
++      </section>
++
++      <section id="validation">
++        <div class="slide-label"><span class="pill-number">5</span> Validation</div>
++        <h2>Evidence the workflow improves research.</h2>
++        <ul>
++          <li>4 university pilots with students and researchers</li>
++          <li>90%+ discovered at least one new direction they hadn’t considered</li>
++          <li>Topic discovery time cut from 2–14 days to under 1 hour</li>
++          <li>Faculty report clearer research questions and stronger proposals</li>
++        </ul>
++        <p class="highlight">Signal: Users consistently return for second and third ideas.</p>
++      </section>
++
++      <section id="market">
++        <div class="slide-label"><span class="pill-number">6</span> Market</div>
++        <h2>Who we serve:</h2>
++        <ul>
++          <li>Higher education (MSc/PhD programs, supervisors, research groups)</li>
++          <li>Corporate R&amp;D and innovation teams</li>
++          <li>Individual researchers and students</li>
++        </ul>
++        <h3>Why they buy:</h3>
++        <p class="emphasis">Faster ideation, validated novelty, stronger proposals.</p>
++        <h3>Market size:</h3>
++        <p class="muted">Significant budgets in academic and enterprise R&amp;D software.<br />SOM reachable: €100M+ via departmental and enterprise licensing.</p>
++      </section>
++
++      <section id="traction">
++        <div class="slide-label"><span class="pill-number">7</span> Traction</div>
++        <h2>Early results with real users:</h2>
++        <ul>
++          <li>Pilot A: 23 MSc students → 120 validated directions</li>
++          <li>Pilot B: Research group generated 14 proposal-ready ideas in 2 sessions</li>
++          <li>Paid early adopters in higher education</li>
++          <li>Inbound interest from universities and labs</li>
++          <li>Achieved with zero marketing spend</li>
++        </ul>
++      </section>
++
++      <section id="proof">
++        <div class="slide-label"><span class="pill-number">8</span> Proof</div>
++        <h2>Signals this scales:</h2>
++        <ul>
++          <li>Strong repeat usage across cohorts</li>
++          <li>High conversion from first → second idea</li>
++          <li>Faculty recommending tool to new student batches</li>
++          <li>Early proposals and papers incorporating Aveksana insights</li>
++        </ul>
++      </section>
++
++      <section id="edge">
++        <div class="slide-label"><span class="pill-number">9</span> Edge</div>
++        <h2>Why Aveksana is hard to copy:</h2>
++        <ul>
++          <li>Proprietary research graph optimized for idea-space exploration</li>
++          <li>Novelty scoring models unavailable in generic LLM tools</li>
++          <li>Ownership of full workflow: ideation → validation → proposal</li>
++          <li>Product shaped by supervisors, researchers, and R&amp;D leaders</li>
++          <li>Fastest time-to-insight in the research discovery category</li>
++        </ul>
++      </section>
++
++      <section id="team">
++        <div class="slide-label"><span class="pill-number">10</span> Team</div>
++        <h2>Why we’re built to solve this:</h2>
++        <ul>
++          <li>Expertise in AI, research workflows, and product engineering</li>
++          <li>Years working inside universities and alongside research teams</li>
++          <li>Deep insight into how students and labs generate and validate ideas</li>
++        </ul>
++        <p class="highlight">Mission: Make high-quality research accessible and achievable for everyone.</p>
++      </section>
++
++      <section id="advisors">
++        <div class="slide-label"><span class="pill-number">11</span> Advisors</div>
++        <h2>Supporting expertise from:</h2>
++        <ul>
++          <li>Senior academics guiding curriculum and research workflows</li>
++          <li>Innovation experts advising enterprise R&amp;D adoption</li>
++          <li>Former grant evaluators aligned with proposal quality and novelty criteria</li>
++        </ul>
++      </section>
++
++      <section id="ask">
++        <div class="slide-label"><span class="pill-number">12</span> The Ask</div>
++        <h2 class="emphasis">Raising: €X</h2>
++        <h3>To achieve:</h3>
++        <div class="two-column">
++          <ul>
++            <li>Expand from 4 → 20 institutional pilots</li>
++            <li>Build enterprise-ready product features</li>
++            <li>Integrate additional research datasets</li>
++          </ul>
++          <ul>
++            <li>Scale AI infrastructure for real-time ideation</li>
++            <li>Establish go-to-market motion for academia and R&amp;D labs</li>
++            <li>Runway: 18–24 months with measurable milestones.</li>
++          </ul>
++        </div>
++      </section>
++    </main>
++
++    <footer>
++      Built for GitHub Pages — share, host, or remix without extra setup.
++    </footer>
++  </div>
 +</body>
 +</html>
- 
-EOF
-)
