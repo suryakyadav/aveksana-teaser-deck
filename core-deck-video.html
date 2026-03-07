@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aveksana Core Deck Video</title>
+  <style>
+    body { margin:0; background:#070b15; color:#eef3ff; font-family: Inter, system-ui, sans-serif; }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    h1 { margin:0 0 8px; }
+    .muted { color:#9fb3da; }
+    .controls { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 20px; }
+    button { border:1px solid #6ee7ff88; background:#10203a; color:#dff7ff; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .status { margin: 8px 0 16px; color:#9ef3c5; }
+    canvas { width:100%; aspect-ratio:16/9; border:1px solid #ffffff22; border-radius:14px; background:#05070f; box-shadow:0 20px 70px rgba(0,0,0,.45); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Core Deck → Video</h1>
+    <p class="muted">Creates a downloadable <strong>.webm video</strong> from the core investor deck slides.</p>
+
+    <div class="controls">
+      <button id="previewBtn">Preview Slideshow</button>
+      <button id="recordBtn">Generate & Download Video</button>
+    </div>
+    <div class="status" id="status">Ready.</div>
+    <canvas id="deckCanvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <script>
+    const slides = [
+      { label: 'Title', title: 'From vague ideas to validated research directions in minutes.', bullets: ['AI-powered discovery and ideation for researchers and R&D teams.'] },
+      { label: 'Problem', title: 'Research begins with guesswork.', bullets: ['Idea generation is slow and unstructured', 'Validating novelty means scanning papers manually', 'Students struggle to define viable topics', 'R&D teams risk duplicate work'] },
+      { label: 'Solution', title: 'A structured path from idea → insight → proposal.', bullets: ['Visual map of related concepts', 'Novelty assessment based on 500M+ publications', 'Validated directions with citations', 'Ready-to-use proposal starter'] },
+      { label: 'Product', title: 'What users do in Aveksana', bullets: ['Paste a rough idea', 'Aveksana structures core concepts', 'Research graph finds links and gaps', 'Receive suggestions + proposal starter'] },
+      { label: 'Magic', title: 'How it works', bullets: ['Multilayer research graph + proprietary embeddings', 'Concept expansion tuned on scientific text', 'Novelty scoring from graph density + semantic signatures', 'Structured proposal templates'] },
+      { label: 'Validation', title: 'Evidence the workflow improves research.', bullets: ['4 university pilots', '90%+ found at least one new direction', 'Topic discovery cut to under 1 hour', 'Faculty report clearer research questions'] },
+      { label: 'Market', title: 'Who we serve', bullets: ['Higher education', 'Corporate R&D teams', 'Individual researchers and students', 'SOM reachable: €100M+ licensing motion'] },
+      { label: 'Traction', title: 'Early results with real users.', bullets: ['23 MSc students generated 120 validated directions', 'Research group produced 14 proposal-ready ideas', 'Paid early adopters in higher education', 'Inbound interest from universities and labs'] },
+      { label: 'Edge', title: 'Why Aveksana is hard to copy', bullets: ['Proprietary graph optimized for idea-space exploration', 'Novelty scoring unavailable in generic LLM tools', 'Owns full workflow: ideation → validation → proposal'] }
+    ];
+
+    const canvas = document.getElementById('deckCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusEl = document.getElementById('status');
+    const previewBtn = document.getElementById('previewBtn');
+    const recordBtn = document.getElementById('recordBtn');
+    const slideMs = 2600;
+
+    function bg() {
+      const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+      g.addColorStop(0, '#081124');
+      g.addColorStop(1, '#121b33');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+
+    function drawSlide(slide, i) {
+      bg();
+      ctx.fillStyle = '#6ee7ff';
+      ctx.font = '700 42px Inter, sans-serif';
+      ctx.fillText(`Slide ${i+1} • ${slide.label}`, 110, 120);
+
+      ctx.fillStyle = '#f4f7ff';
+      ctx.font = '700 66px Inter, sans-serif';
+      wrapText(slide.title, 110, 235, 1700, 84);
+
+      ctx.fillStyle = '#cfe3ff';
+      ctx.font = '500 42px Inter, sans-serif';
+      slide.bullets.forEach((item, idx) => {
+        wrapText(`• ${item}`, 130, 420 + (idx * 130), 1650, 54);
+      });
+
+      ctx.fillStyle = '#9fb3da';
+      ctx.font = '500 30px Inter, sans-serif';
+      ctx.fillText('Aveksana — Core Deck Video', 110, 1010);
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const test = line + words[n] + ' ';
+        if (ctx.measureText(test).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    async function playSlides() {
+      for (let i = 0; i < slides.length; i++) {
+        drawSlide(slides[i], i);
+        await new Promise(r => setTimeout(r, slideMs));
+      }
+    }
+
+    async function recordSlides() {
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+      const chunks = [];
+      recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+
+      statusEl.textContent = 'Rendering video...';
+      recordBtn.disabled = true;
+      previewBtn.disabled = true;
+
+      recorder.start();
+      await playSlides();
+      recorder.stop();
+
+      await new Promise(resolve => recorder.onstop = resolve);
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aveksana-core-deck-video.webm';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      statusEl.textContent = 'Done. Downloaded aveksana-core-deck-video.webm';
+      recordBtn.disabled = false;
+      previewBtn.disabled = false;
+    }
+
+    previewBtn.addEventListener('click', async () => {
+      statusEl.textContent = 'Playing preview...';
+      recordBtn.disabled = true;
+      await playSlides();
+      statusEl.textContent = 'Preview complete.';
+      recordBtn.disabled = false;
+    });
+
+    recordBtn.addEventListener('click', recordSlides);
+    drawSlide(slides[0], 0);
+  </script>
+</body>
+</html>
